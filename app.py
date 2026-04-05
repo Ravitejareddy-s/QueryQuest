@@ -6,9 +6,16 @@ import uuid
 import openai
 import requests
 import time
+import logging
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
+
+logging.basicConfig(
+    level=logging.INFO,
+    format='[%(asctime)s] %(levelname)s in %(module)s: %(message)s'
+)
+logger = logging.getLogger(__name__)
 
 # Ensure chat history directory exists
 os.makedirs('chat_history', exist_ok=True)
@@ -122,6 +129,7 @@ def call_openai_api(messages, model, api_key, stream=False):
             return response
         return response.choices[0].message.content
     except Exception as e:
+        logger.exception("OpenAI API error | model=%s | stream=%s", model, stream)
         return f"Error: {str(e)}"
 
 def call_anthropic_api(messages, model, api_key, stream=False):
@@ -174,6 +182,7 @@ def call_anthropic_api(messages, model, api_key, stream=False):
             return response
         return response.json()['content'][0]['text']
     except Exception as e:
+        logger.exception("Anthropic API error | model=%s | stream=%s", model, stream)
         return f"Error: {str(e)}"
 
 
@@ -210,6 +219,7 @@ def call_coforge_api(messages, model, api_key, stream=False):
             return response
         return response.json()['choices'][0]['message']['content']
     except Exception as e:
+        logger.exception("Coforge API error | model=%s | stream=%s", model, stream)
         return f"Error: {str(e)}"
 
 @app.route('/')
@@ -316,6 +326,7 @@ def send_message():
             })
             
         except Exception as e:
+            logger.exception("LLM request failed | provider=%s | model=%s", provider, model)
             return jsonify({'error': str(e)}), 500
     
     # Handle multiple models
@@ -362,6 +373,7 @@ def send_message():
                 })
                 
             except Exception as e:
+                logger.exception("LLM request failed | provider=%s | model=%s", provider, model)
                 responses.append({
                     'provider': provider,
                     'model': model,
@@ -490,6 +502,7 @@ def stream_message():
                 yield f"data: {json.dumps({'type': 'done'})}\n\n"
                 
             except Exception as e:
+                logger.exception("LLM stream failed | provider=%s | model=%s", provider, model)
                 yield f"data: {json.dumps({'type': 'error', 'error': str(e)})}\n\n"
         else:
             # Multi-model streaming
@@ -551,6 +564,7 @@ def stream_message():
                     yield f"data: {json.dumps({'type': 'model_done', 'provider': provider, 'model': model})}\n\n"
                     
                 except Exception as e:
+                    logger.exception("LLM stream failed | provider=%s | model=%s", provider, model)
                     error_msg = str(e)
                     responses.append({'provider': provider, 'model': model, 'response': f'Error: {error_msg}', 'success': False})
                     yield f"data: {json.dumps({'type': 'model_error', 'provider': provider, 'model': model, 'error': error_msg})}\n\n"

@@ -141,7 +141,7 @@ class ChatInterface {
             // Set default provider and model
             this.providerSelect.value = 'coforge';
             this.onProviderChange();
-            this.modelSelect.value = 'gpt-5-chat';
+            this.modelSelect.value = 'gpt-5-2';
             this.onModelChange();
         } catch (error) {
             console.error('Error loading credentials:', error);
