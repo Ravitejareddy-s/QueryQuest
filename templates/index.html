@@ -110,8 +110,13 @@
             background: #f5f5f5;
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='canvas.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/dompurify@2.4.0/dist/purify.min.js"></script>
+    <!-- Dagre.js for auto-layout of conversation tree nodes -->
+    <script src="https://cdn.jsdelivr.net/npm/dagre@0.8.5/dist/dagre.min.js"></script>
+    <!-- fast-check for property-based testing (dev only) -->
+    <script src="https://cdn.jsdelivr.net/npm/fast-check@3.22.0/lib/bundle.js"></script>
 </head>
 <body>
     <div class="app-container">
@@ -255,6 +260,7 @@
         window.initialChatId = {% if chat_id %}'{{ chat_id }}'{% else %}null{% endif %};
     </script>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script src="{{ url_for('static', filename='canvas.js') }}"></script>
     
     <!-- Upload Modal -->
     <div id="upload-modal" class="modal" style="display: none;">

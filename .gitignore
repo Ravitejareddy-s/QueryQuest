@@ -3,3 +3,8 @@ credentials.json
 flask_app.log
 temp.ipynb
 text_notes/
+node_modules/
+__pycache__/
+.hypothesis/
+.pytest_cache/
+app.log
